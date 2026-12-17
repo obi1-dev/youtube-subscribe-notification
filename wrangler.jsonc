@@ -17,11 +17,6 @@
 	],
 	"secrets_store_secrets": [
 		{
-			"binding": "YOUTUBE_DATA_API_KEY",
-			"store_id": "dd5dbc2750ac41b393d0e79928aae64a",
-			"secret_name": "YOUTUBE_DATA_API_KEY"
-		},
-		{
 			"binding": "TWITCH_CLIENT_SECRET",
 			"store_id": "dd5dbc2750ac41b393d0e79928aae64a",
 			"secret_name": "TWITCH_CLIENT_SECRET"
@@ -30,6 +25,15 @@
 			"binding": "TWITCH_EVENTSUB_SECRET",
 			"store_id": "dd5dbc2750ac41b393d0e79928aae64a",
 			"secret_name": "TWITCH_EVENTSUB_SECRET"
+		}
+	],
+	"federated_credentials": [
+		{
+			"binding": "YOUTUBE_GCP",
+			"provider": "gcp",
+			"workload_identity_provider": "projects/223382200083/locations/global/workloadIdentityPools/cloudflare-workers/providers/cloudflare",
+			"service_account": "cfw-p-youtube-notification@prj-obi1-p-81f49fef.iam.gserviceaccount.com",
+			"scopes": ["https://www.googleapis.com/auth/youtube.readonly"]
 		}
 	],
 	"triggers": {

@@ -22,7 +22,9 @@ pnpm typecheck
 pnpm deploy
 ```
 
-KV と `DISCORD_WEBHOOK_URL`、`CALLBACK_BASE_URL`、`HUB_SECRET`、`ADMIN_TOKEN` の各シークレットを環境に設定してください。`CALLBACK_BASE_URL` は末尾のスラッシュを除いた公開オリジンです。YouTube Data API v3 のキーは `wrangler.jsonc` で指定した Secrets Store の `YOUTUBE_DATA_API_KEY` から取得します。Secret には Workers スコープが必要です。
+KV と `DISCORD_WEBHOOK_URL`、`CALLBACK_BASE_URL`、`HUB_SECRET`、`ADMIN_TOKEN` の各シークレットを環境に設定してください。`CALLBACK_BASE_URL` は末尾のスラッシュを除いた公開オリジンです。YouTube Data API v3 には API キーを使わず、`wrangler.jsonc` の `federated_credentials` バインディング `YOUTUBE_GCP` で OIDC 認証します。Worker が発行する OIDC トークンを Google Cloud の Workload Identity 連携で交換し、サービスアカウント `cfw-p-youtube-notification` の権限 (`youtube.readonly` スコープ) で API を呼び出します。トークンは Cloudflare が付与するため、Worker のコードやシークレットには保存されません。
+
+Google Cloud 側では、プロバイダ `cloudflare-workers/cloudflare` が発行者 `https://oidc.cloudflare.com/accounts/<ACCOUNT_ID>/federated` を信頼し、`assertion.sub == 'worker:<WORKER_ID>' && assertion.execution == 'deployed'` の条件でこの Worker だけを許可します。サービスアカウントには、この Worker のプリンシパルに対する `roles/iam.workloadIdentityUser` が必要です。プロジェクトで YouTube Data API v3 を有効にしてください。ローカルでは OIDC トークンを発行できないため、`wrangler dev` では YouTube API の呼び出しが失敗します。詳細は [Google Cloud の Federated credentials](https://developers.cloudflare.com/workers/configuration/federated-credentials/google-cloud/)を参照してください。
 
 通常動画の投稿、ライブ配信予定、ライブ配信開始を Discord に通知します。タイトルや説明の更新は通知しません。配信予定は1分ごとに確認するため、開始通知には遅延が生じる場合があります。YouTube のプッシュ通知や API の取得状況によっては検知できない場合もあります。チャンネルの購読更新は3時間ごとに行います。
 

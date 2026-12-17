@@ -26,7 +26,7 @@ function environment(kv: MemoryKv) {
 		CALLBACK_BASE_URL: "https://worker.test",
 		HUB_SECRET: "",
 		ADMIN_TOKEN: "admin",
-		YOUTUBE_DATA_API_KEY: { get: async () => "youtube-key" },
+		YOUTUBE_GCP: { fetch: (input: URL | string, init?: RequestInit) => fetch(input, init) },
 		TWITCH_CLIENT_ID: "twitch-client-id",
 		TWITCH_CLIENT_SECRET: { get: async () => "twitch-client-secret" },
 		TWITCH_EVENTSUB_SECRET: { get: async () => "eventsub-test-secret" },

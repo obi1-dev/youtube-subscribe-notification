@@ -19,7 +19,7 @@ type Bindings = TwitchBindings & {
 	CALLBACK_BASE_URL: string;
 	HUB_SECRET: string;
 	ADMIN_TOKEN: string;
-	YOUTUBE_DATA_API_KEY: { get(): Promise<string> };
+	YOUTUBE_GCP: { fetch(input: URL, init?: RequestInit): Promise<Response> };
 };
 
 const HUB_URL = "https://pubsubhubbub.appspot.com/subscribe";
@@ -386,14 +386,12 @@ async function getYouTubeVideos(
 	videoIds: string[],
 ): Promise<YouTubeVideo[]> {
 	if (videoIds.length === 0) return [];
-	const apiKey = await env.YOUTUBE_DATA_API_KEY.get();
 	const url = new URL("https://www.googleapis.com/youtube/v3/videos");
 	url.search = new URLSearchParams({
 		part: "snippet,liveStreamingDetails",
 		id: videoIds.join(","),
-		key: apiKey,
 	}).toString();
-	const res = await fetch(url);
+	const res = await env.YOUTUBE_GCP.fetch(url);
 	if (!res.ok) {
 		console.error(`[youtube] failed: ${res.status} ${await res.text()}`);
 		throw new Error(`YouTube Data API failed: ${res.status}`);
