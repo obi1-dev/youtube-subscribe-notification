@@ -41,7 +41,7 @@ function environment(kv: MemoryKv) {
 		CALLBACK_BASE_URL: "https://worker.test",
 		HUB_SECRET: "",
 		ADMIN_TOKEN: "admin",
-		YOUTUBE_DATA_API_KEY: { get: async () => "test-key" },
+		YOUTUBE_GCP: { fetch: (input: URL | string, init?: RequestInit) => fetch(input, init) },
 	};
 }
 
@@ -49,6 +49,7 @@ function fetchMock(state: () => LiveState, discordBodies: unknown[], failDiscord
 	return async (input: URL | string, init?: RequestInit) => {
 		const url = String(input);
 		if (url.startsWith("https://www.googleapis.com/youtube/v3/videos")) {
+			assert.equal(new URL(url).searchParams.has("key"), false);
 			return Response.json({
 				items: [
 					{

@@ -19,6 +19,6 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.5.9",
 		"typescript": "^7.0.2",
-		"wrangler": "^4.110.0"
+		"wrangler": "^4.174.0"
 	}
 }
